@@ -151,10 +151,11 @@ const CheckBtn = ({
 );
 
 // ─── Multi-step Form ─────────────────────────────────────────────────────────
-function AdviserForm() {
+function AdviserForm({ selectedConcern = "", concernToInterest = {} }: { selectedConcern?: string; concernToInterest?: Record<string, string> }) {
   const [step, setStep] = useState(1);
+  const preSelectedInterest = selectedConcern ? concernToInterest[selectedConcern] : "";
   const [fd, setFd] = useState<FormData>({
-    adviceInterest: [],
+    adviceInterest: preSelectedInterest ? [preSelectedInterest] : [],
     pensionValueBand: "",
     savingsInvestmentBand: "",
     estateValueBand: "",
@@ -301,6 +302,13 @@ function AdviserForm() {
       {/* Step 1 — Advice Interest */}
       {step === 1 && (
         <div className="animate-in fade-in duration-300 space-y-3">
+          {selectedConcern && (
+            <div className="bg-red-50 border border-red-100 rounded-sm px-4 py-2 mb-2">
+              <p className="text-xs text-[var(--color-lma-mid-grey)]">
+                You selected: <span className="font-semibold text-[var(--color-lma-charcoal)]">{selectedConcern}</span>
+              </p>
+            </div>
+          )}
           <p className="text-sm font-bold mb-3 text-[var(--color-lma-charcoal)]">
             What would you like help with?{" "}
             <span className="font-normal text-[var(--color-lma-mid-grey)]">(select all that apply)</span>
@@ -655,7 +663,34 @@ const ADVICE_AREAS = [
 ];
 
 // ─── Main Page ───────────────────────────────────────────────────────────────
+const CONCERNS = [
+  "Will I have enough money to retire comfortably?",
+  "Are my pensions performing properly?",
+  "Are my savings and investments working hard enough?",
+  "Could inheritance tax affect my family?",
+  "Am I paying too much tax?",
+  "What happens to my money if I need care?",
+  "I just want a general financial review",
+];
+
+const CONCERN_TO_INTEREST: Record<string, string> = {
+  "Will I have enough money to retire comfortably?": "Retirement Planning",
+  "Are my pensions performing properly?": "Pension Review",
+  "Are my savings and investments working hard enough?": "Savings & Investments",
+  "Could inheritance tax affect my family?": "Inheritance Tax Planning",
+  "Am I paying too much tax?": "General Financial Review",
+  "What happens to my money if I need care?": "General Financial Review",
+  "I just want a general financial review": "General Financial Review",
+};
+
 export default function AdviserReviewPage() {
+  const [selectedConcern, setSelectedConcern] = useState<string>("");
+
+  const handleConcernContinue = () => {
+    const el = document.getElementById("adviser-form") || document.getElementById("adviser-form-mobile");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <div className="min-h-screen bg-[var(--color-lma-warm-white)]">
       {/* Header */}
@@ -698,32 +733,86 @@ export default function AdviserReviewPage() {
               className="text-white text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight max-w-3xl"
               style={{ fontFamily: "var(--font-serif)" }}
             >
-              Free Review With A Regulated Financial Adviser
+              What Financial Concern Is On Your Mind Right Now?
             </h1>
             <p className="text-white/80 text-base mt-3 max-w-2xl">
-              Get help understanding your pensions, savings, investments, retirement plans and inheritance tax position.
+              Whether you're planning for retirement, reviewing pensions, managing savings and investments, or thinking about inheritance tax, we can help connect you with a suitable FCA-regulated adviser.
             </p>
-            <div className="flex flex-wrap gap-3 mt-6">
-              <a
-                href="#adviser-form"
-                className="inline-flex items-center gap-2 bg-[var(--color-lma-red)] hover:bg-[var(--color-lma-red-hover)] text-white font-semibold py-3 px-6 rounded-sm transition-colors text-sm"
-              >
-                Check If An Adviser Can Help <ChevronRight className="w-4 h-4" />
-              </a>
-            </div>
-            <div className="flex flex-wrap gap-4 mt-4">
-              {["No obligation", "FCA-regulated advisers", "Nationwide coverage", "Free initial review"].map(
-                (item) => (
-                  <span key={item} className="flex items-center gap-1.5 text-white/80 text-xs">
-                    <Check className="w-3.5 h-3.5 text-green-400" />
-                    {item}
-                  </span>
-                )
-              )}
-            </div>
           </div>
         </div>
       </section>
+
+      {/* Above-the-fold concern question */}
+      <section className="bg-white border-b border-[var(--color-lma-warm-grey)] py-8">
+        <div className="container max-w-2xl">
+          <p
+            className="text-xl sm:text-2xl font-bold text-center mb-6 text-[var(--color-lma-charcoal)]"
+            style={{ fontFamily: "var(--font-serif)" }}
+          >
+            What worries you most?
+          </p>
+          <div className="space-y-3">
+            {CONCERNS.map((concern) => (
+              <button
+                key={concern}
+                type="button"
+                onClick={() => setSelectedConcern(concern)}
+                className={`w-full text-left px-5 py-3.5 border-2 rounded-sm text-sm font-medium transition-all flex items-center gap-3 ${
+                  selectedConcern === concern
+                    ? "border-[var(--color-lma-red)] bg-red-50 text-[var(--color-lma-charcoal)]"
+                    : "border-[var(--color-lma-warm-grey)] bg-white text-[var(--color-lma-charcoal)] hover:border-[var(--color-lma-red)] hover:bg-red-50"
+                }`}
+              >
+                <span
+                  className={`w-4 h-4 rounded-full border-2 flex-shrink-0 flex items-center justify-center transition-all ${
+                    selectedConcern === concern
+                      ? "border-[var(--color-lma-red)] bg-[var(--color-lma-red)]"
+                      : "border-[var(--color-lma-mid-grey)]"
+                  }`}
+                >
+                  {selectedConcern === concern && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-white block" />
+                  )}
+                </span>
+                {concern}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={handleConcernContinue}
+            disabled={!selectedConcern}
+            className={`w-full mt-6 py-4 px-6 font-semibold rounded-sm flex items-center justify-center gap-2 transition-all text-base ${
+              selectedConcern
+                ? "bg-[var(--color-lma-red)] hover:bg-[var(--color-lma-red-hover)] text-white"
+                : "bg-gray-100 text-gray-400 cursor-not-allowed"
+            }`}
+          >
+            Continue My Review <ChevronRight className="w-4 h-4" />
+          </button>
+          <p className="text-xs text-[var(--color-lma-mid-grey)] text-center mt-3">
+            No obligation · FCA-regulated advisers · Free initial review
+          </p>
+        </div>
+      </section>
+
+      {/* Reassurance Strip */}
+      <div className="bg-[var(--color-lma-charcoal)] text-white py-3">
+        <div className="container">
+          <div className="flex flex-wrap justify-center gap-x-8 gap-y-2">
+            {[
+              "FCA-regulated advisers only",
+              "No obligation to proceed",
+              "Nationwide coverage",
+              "Free initial review",
+            ].map((label) => (
+              <span key={label} className="flex items-center gap-1.5 text-white/80 text-xs">
+                <Check className="w-3.5 h-3.5 text-green-400" /> {label}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
 
       {/* Main Content Grid */}
       <div className="container py-10 lg:py-14">
@@ -763,7 +852,7 @@ export default function AdviserReviewPage() {
                 href="#adviser-form"
                 className="inline-flex items-center gap-2 bg-[var(--color-lma-red)] hover:bg-[var(--color-lma-red-hover)] text-white font-semibold py-3 px-6 rounded-sm transition-colors text-sm"
               >
-                Check If An Adviser Can Help <ChevronRight className="w-4 h-4" />
+                Continue My Review <ChevronRight className="w-4 h-4" />
               </a>
             </section>
 
@@ -853,7 +942,7 @@ export default function AdviserReviewPage() {
                   href="#adviser-form"
                   className="inline-flex items-center gap-2 bg-[var(--color-lma-red)] hover:bg-[var(--color-lma-red-hover)] text-white font-semibold py-3 px-6 rounded-sm transition-colors text-sm"
                 >
-                  Start Your Enquiry <ChevronRight className="w-4 h-4" />
+                  Continue My Review <ChevronRight className="w-4 h-4" />
                 </a>
               </div>
             </section>
@@ -934,7 +1023,7 @@ export default function AdviserReviewPage() {
                 href="#adviser-form"
                 className="inline-flex items-center gap-2 bg-[var(--color-lma-red)] hover:bg-[var(--color-lma-red-hover)] text-white font-semibold py-4 px-10 rounded-sm transition-colors text-base"
               >
-                Check If An Adviser Can Help <ChevronRight className="w-5 h-5" />
+                Continue My Review <ChevronRight className="w-5 h-5" />
               </a>
               <p className="text-xs text-[var(--color-lma-mid-grey)] mt-3">
                 Free initial review. No obligation. FCA-regulated advisers.
@@ -969,12 +1058,15 @@ export default function AdviserReviewPage() {
                   className="text-xl font-bold text-center mb-1"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
-                  Check If An Adviser Can Help
+                  Continue Your Review
                 </h3>
-                <p className="text-sm text-[var(--color-lma-mid-grey)] text-center mb-5">
-                  It only takes around 2 minutes. No obligation.
+                <p className="text-sm text-[var(--color-lma-mid-grey)] text-center mb-1">
+                  It only takes around 2 minutes.
                 </p>
-                <AdviserForm />
+                <p className="text-xs text-center text-[var(--color-lma-mid-grey)] mb-5">
+                  We'll match you with a suitable FCA-regulated adviser for a free, no-obligation initial review.
+                </p>
+                <AdviserForm selectedConcern={selectedConcern} concernToInterest={CONCERN_TO_INTEREST} />
               </div>
               <div className="mt-4 bg-white border border-[var(--color-lma-warm-grey)] rounded-sm p-4">
                 <div className="flex items-center gap-2 mb-2">
@@ -996,12 +1088,15 @@ export default function AdviserReviewPage() {
               className="text-xl font-bold text-center mb-1"
               style={{ fontFamily: "var(--font-serif)" }}
             >
-              Check If An Adviser Can Help
+              Continue Your Review
             </h3>
-            <p className="text-sm text-[var(--color-lma-mid-grey)] text-center mb-5">
-              It only takes around 2 minutes. No obligation.
+            <p className="text-sm text-[var(--color-lma-mid-grey)] text-center mb-1">
+              It only takes around 2 minutes.
             </p>
-            <AdviserForm />
+            <p className="text-xs text-center text-[var(--color-lma-mid-grey)] mb-5">
+              We'll match you with a suitable FCA-regulated adviser for a free, no-obligation initial review.
+            </p>
+            <AdviserForm selectedConcern={selectedConcern} concernToInterest={CONCERN_TO_INTEREST} />
           </div>
         </div>
       </div>
