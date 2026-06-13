@@ -7,6 +7,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import AdvertorialPage from "./pages/AdvertorialPage";
 import QuotePage from "./pages/QuotePage";
 import LpaPage from "./pages/LpaPage";
+import AdviserReviewPage from "./pages/AdviserReviewPage";
 
 function Router() {
   return (
@@ -14,6 +15,7 @@ function Router() {
       <Route path={"/"} component={AdvertorialPage} />
       <Route path={"/trust-quote"} component={QuotePage} />
       <Route path={"/lasting-power-of-attorney-guide"} component={LpaPage} />
+      <Route path={"/free-adviser-review"} component={AdviserReviewPage} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>
