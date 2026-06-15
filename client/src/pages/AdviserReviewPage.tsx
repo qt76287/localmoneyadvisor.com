@@ -7,6 +7,7 @@
  */
 import { useState, useCallback } from "react";
 import { Link } from "wouter";
+import { trpc } from "@/lib/trpc";
 import {
   ChevronRight,
   ChevronDown,
@@ -175,6 +176,47 @@ function AdviserForm({ selectedConcerns = [], concernToInterest = {} }: { select
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  // OTP state
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpVerified, setOtpVerified] = useState(false);
+  const [otpError, setOtpError] = useState("");
+  const [otpResendCooldown, setOtpResendCooldown] = useState(0);
+
+  const sendOtp = trpc.twilio.sendOtp.useMutation();
+  const verifyOtp = trpc.twilio.verifyOtp.useMutation();
+
+  const handleSendOtp = async () => {
+    setOtpError("");
+    try {
+      await sendOtp.mutateAsync({ phone: fd.phone });
+      setOtpSent(true);
+      setOtpResendCooldown(30);
+      const timer = setInterval(() => {
+        setOtpResendCooldown((c) => {
+          if (c <= 1) { clearInterval(timer); return 0; }
+          return c - 1;
+        });
+      }, 1000);
+    } catch (err: unknown) {
+      setOtpError(err instanceof Error ? err.message : "Failed to send code. Please try again.");
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    setOtpError("");
+    try {
+      const result = await verifyOtp.mutateAsync({ phone: fd.phone, code: otpCode });
+      if (result.verified) {
+        setOtpVerified(true);
+      } else {
+        setOtpError("Incorrect code. Please check the SMS and try again.");
+      }
+    } catch (err: unknown) {
+      setOtpError(err instanceof Error ? err.message : "Verification failed. Please try again.");
+    }
+  };
 
   const set = useCallback((field: keyof FormData, value: string | boolean | string[]) => {
     setFd((p) => ({ ...p, [field]: value }));
@@ -455,7 +497,7 @@ function AdviserForm({ selectedConcerns = [], concernToInterest = {} }: { select
         </div>
       )}
 
-      {/* Step 4 — Contact Details */}
+      {/* Step 4 — Contact Details + SMS Verification */}
       {step === 4 && (
         <div className="animate-in fade-in duration-300 space-y-4">
           <div className="grid grid-cols-2 gap-3">
@@ -482,17 +524,75 @@ function AdviserForm({ selectedConcerns = [], concernToInterest = {} }: { select
               {errors.lastName && <p className="text-xs text-red-500 mt-1">{errors.lastName}</p>}
             </div>
           </div>
+
+          {/* Phone + OTP verification */}
           <div>
-            <label className="block text-xs font-bold mb-1">Telephone</label>
-            <input
-              type="tel"
-              value={fd.phone}
-              onChange={(e) => set("phone", e.target.value)}
-              placeholder="07700 900123"
-              className={inputClass("phone")}
-            />
+            <label className="block text-xs font-bold mb-1">Mobile Number</label>
+            <div className="flex gap-2">
+              <input
+                type="tel"
+                value={fd.phone}
+                onChange={(e) => { set("phone", e.target.value); setOtpSent(false); setOtpVerified(false); setOtpCode(""); setOtpError(""); }}
+                placeholder="07700 900123"
+                disabled={otpVerified}
+                className={`flex-1 ${inputClass("phone")} ${otpVerified ? "bg-green-50 border-green-400" : ""}`}
+              />
+              {!otpVerified && (
+                <button
+                  type="button"
+                  onClick={handleSendOtp}
+                  disabled={!validateUKPhone(fd.phone) || sendOtp.isPending || otpResendCooldown > 0}
+                  className={`px-3 py-2 text-xs font-semibold rounded-sm whitespace-nowrap transition-all ${
+                    validateUKPhone(fd.phone) && !sendOtp.isPending && otpResendCooldown === 0
+                      ? "bg-[var(--color-lma-red)] text-white hover:bg-[var(--color-lma-red-hover)]"
+                      : "bg-gray-100 text-gray-400 cursor-not-allowed"
+                  }`}
+                >
+                  {sendOtp.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : otpResendCooldown > 0 ? `Resend (${otpResendCooldown}s)` : otpSent ? "Resend Code" : "Send Code"}
+                </button>
+              )}
+            </div>
             {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone}</p>}
+            {otpVerified && (
+              <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
+                <Check className="w-3 h-3" /> Mobile number verified
+              </p>
+            )}
           </div>
+
+          {/* OTP input — shown after code is sent and not yet verified */}
+          {otpSent && !otpVerified && (
+            <div className="bg-blue-50 border border-blue-200 rounded-sm p-4 space-y-3">
+              <p className="text-xs text-blue-700 font-semibold flex items-center gap-1.5">
+                <Phone className="w-3.5 h-3.5" /> A 6-digit code has been sent to {fd.phone}
+              </p>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={otpCode}
+                  onChange={(e) => { setOtpCode(e.target.value.replace(/\D/g, "")); setOtpError(""); }}
+                  placeholder="000000"
+                  className="flex-1 px-4 py-3 border-2 border-blue-300 rounded-sm text-base text-center tracking-widest font-mono focus:outline-none focus:border-[var(--color-lma-red)]"
+                />
+                <button
+                  type="button"
+                  onClick={handleVerifyOtp}
+                  disabled={otpCode.length !== 6 || verifyOtp.isPending}
+                  className={`px-4 py-2 text-sm font-semibold rounded-sm transition-all ${
+                    otpCode.length === 6 && !verifyOtp.isPending
+                      ? "bg-[var(--color-lma-red)] text-white hover:bg-[var(--color-lma-red-hover)]"
+                      : "bg-gray-100 text-gray-400 cursor-not-allowed"
+                  }`}
+                >
+                  {verifyOtp.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Verify"}
+                </button>
+              </div>
+              {otpError && <p className="text-xs text-red-500">{otpError}</p>}
+            </div>
+          )}
+
           <div>
             <label className="block text-xs font-bold mb-1">Email Address</label>
             <input
@@ -529,10 +629,15 @@ function AdviserForm({ selectedConcerns = [], concernToInterest = {} }: { select
             "Review & Submit",
             !fd.firstName.trim() ||
               !fd.lastName.trim() ||
-              !validateUKPhone(fd.phone) ||
+              !otpVerified ||
               !validateEmail(fd.email) ||
               !validatePostcode(fd.postcode),
             () => setStep(5)
+          )}
+          {!otpVerified && validateUKPhone(fd.phone) && !otpSent && (
+            <p className="text-xs text-[var(--color-lma-mid-grey)] text-center mt-1">
+              Please verify your mobile number to continue.
+            </p>
           )}
           {backBtn(() => setStep(3))}
         </div>

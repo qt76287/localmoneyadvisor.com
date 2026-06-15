@@ -8,8 +8,8 @@ import AdvertorialPage from "./pages/AdvertorialPage";
 import QuotePage from "./pages/QuotePage";
 import LpaPage from "./pages/LpaPage";
 import AdviserReviewPage from "./pages/AdviserReviewPage";
-
 function Router() {
+  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path={"/"} component={AdvertorialPage} />
