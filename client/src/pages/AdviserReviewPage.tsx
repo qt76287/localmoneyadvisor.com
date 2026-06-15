@@ -981,7 +981,7 @@ export default function AdviserReviewPage() {
                   className="text-xl font-bold text-center mb-1"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
-                  Continue Your Review
+                  Your Financial Health Check
                 </h3>
                 <p className="text-sm text-[var(--color-lma-mid-grey)] text-center mb-1">
                   It only takes around 2 minutes.
@@ -1163,7 +1163,7 @@ export default function AdviserReviewPage() {
                   className="text-xl font-bold text-center mb-1"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
-                  Continue Your Review
+                  Your Financial Health Check
                 </h3>
                 <p className="text-sm text-[var(--color-lma-mid-grey)] text-center mb-1">
                   It only takes around 2 minutes.
