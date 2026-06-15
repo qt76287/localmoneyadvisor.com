@@ -193,6 +193,7 @@ function AdviserForm() {
 
   const sendOtp = trpc.twilio.sendOtp.useMutation();
   const verifyOtp = trpc.twilio.verifyOtp.useMutation();
+  const submitAdviserReview = trpc.leads.submitAdviserReview.useMutation();
 
   const handleSendOtp = async () => {
     setOtpError("");
@@ -318,12 +319,31 @@ function AdviserForm() {
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
     setSubmitting(true);
-    // Compute lead grade (would be sent to CRM in production)
-    const _grade = computeLeadGrade(fd);
-    console.log("Lead grade:", _grade, fd);
-    await new Promise((r) => setTimeout(r, 1400));
-    setSubmitting(false);
-    setSubmitted(true);
+    try {
+      const grade = computeLeadGrade(fd);
+      await submitAdviserReview.mutateAsync({
+        financialConcerns: selectedConcerns,
+        pensionValueBand: fd.pensionValueBand || undefined,
+        savingsInvestmentBand: fd.savingsInvestmentBand || undefined,
+        estateValueBand: fd.estateValueBand || undefined,
+        homeowner: fd.homeowner || undefined,
+        ageBand: fd.ageBand || undefined,
+        employmentStatus: fd.employmentStatus || undefined,
+        firstName: fd.firstName,
+        lastName: fd.lastName,
+        phone: fd.phone,
+        email: fd.email,
+        postcode: fd.postcode,
+        contactPreference: fd.contactPreference || undefined,
+        leadGrade: grade,
+      });
+      setSubmitted(true);
+    } catch (err: unknown) {
+      console.error("Submission error:", err);
+      setErrors({ submit: "There was a problem submitting your enquiry. Please try again or call us directly." });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (submitted) {
@@ -753,6 +773,11 @@ function AdviserForm() {
               </>
             )}
           </button>
+          {errors.submit && (
+            <p className="text-sm text-red-600 text-center mt-2 p-3 bg-red-50 border border-red-200 rounded-sm">
+              {errors.submit}
+            </p>
+          )}
           {backBtn(() => setStep(4))}
         </div>
       )}
