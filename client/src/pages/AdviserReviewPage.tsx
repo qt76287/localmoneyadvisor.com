@@ -974,6 +974,25 @@ export default function AdviserReviewPage() {
               </p>
             </section>
 
+            {/* Mobile Form — inserted before How It Works */}
+            <div className="lg:hidden mb-10" id="adviser-form-mobile">
+              <div className="bg-white border border-[var(--color-lma-warm-grey)] rounded-sm p-6 shadow-sm">
+                <h3
+                  className="text-xl font-bold text-center mb-1"
+                  style={{ fontFamily: "var(--font-serif)" }}
+                >
+                  Continue Your Review
+                </h3>
+                <p className="text-sm text-[var(--color-lma-mid-grey)] text-center mb-1">
+                  It only takes around 2 minutes.
+                </p>
+                <p className="text-xs text-center text-[var(--color-lma-mid-grey)] mb-5">
+                  We'll match you with a suitable FCA-regulated adviser for a free, no-obligation initial review.
+                </p>
+                <AdviserForm />
+              </div>
+            </div>
+
             {/* Section 4 — How It Works */}
             <section className="mb-10">
               <h2
@@ -1166,26 +1185,7 @@ export default function AdviserReviewPage() {
             </div>
           </aside>
         </div>
-
-        {/* Mobile Form */}
-        <div className="lg:hidden mt-10" id="adviser-form-mobile">
-          <div className="bg-white border border-[var(--color-lma-warm-grey)] rounded-sm p-6 shadow-sm">
-            <h3
-              className="text-xl font-bold text-center mb-1"
-              style={{ fontFamily: "var(--font-serif)" }}
-            >
-              Continue Your Review
-            </h3>
-            <p className="text-sm text-[var(--color-lma-mid-grey)] text-center mb-1">
-              It only takes around 2 minutes.
-            </p>
-            <p className="text-xs text-center text-[var(--color-lma-mid-grey)] mb-5">
-              We'll match you with a suitable FCA-regulated adviser for a free, no-obligation initial review.
-            </p>
-<AdviserForm />
-            </div>
-          </div>
-        </div>
+      </div>
 
       {/* Footer */}
       <footer className="bg-[var(--color-lma-charcoal)] text-white/60">
