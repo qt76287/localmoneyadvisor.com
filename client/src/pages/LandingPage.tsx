@@ -32,8 +32,12 @@ export default function LandingPage() {
       </header>
 
       {/* Hero */}
-      <section className="bg-gradient-to-br from-[var(--color-lma-charcoal)] to-gray-800 text-white py-20">
-        <div className="container text-center">
+      <section className="relative text-white py-20 bg-cover bg-center" style={{
+        backgroundImage: 'url(https://d2xsxph8kpxj0f.cloudfront.net/310519663408989005/WWUR4vR7rSYULcVfgTMAQJ/lma-homepage-hero-TW5UBYD8jvBAgWurmyDd62.webp)',
+      }}>
+        {/* Dark overlay */}
+        <div className="absolute inset-0 bg-black/40" />
+        <div className="container text-center relative z-10">
           <h1 className="text-4xl sm:text-5xl font-bold mb-6 leading-tight">
             Protect Your Family's Future
           </h1>
