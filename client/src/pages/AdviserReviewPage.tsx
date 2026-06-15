@@ -408,7 +408,7 @@ function AdviserForm() {
             </p>
           )}
           {nextBtn(
-            "Continue My Review",
+            "Start My Health Check",
             selectedConcerns.length === 0,
             () => {
               // Map concerns to adviceInterest before advancing
@@ -938,7 +938,7 @@ export default function AdviserReviewPage() {
                 href="#adviser-form"
                 className="inline-flex items-center gap-2 bg-[var(--color-lma-red)] hover:bg-[var(--color-lma-red-hover)] text-white font-semibold py-3 px-6 rounded-sm transition-colors text-sm"
               >
-                Continue My Review <ChevronRight className="w-4 h-4" />
+                Start My Health Check <ChevronRight className="w-4 h-4" />
               </a>
             </section>
 
@@ -986,9 +986,10 @@ export default function AdviserReviewPage() {
                 <p className="text-sm text-[var(--color-lma-mid-grey)] text-center mb-1">
                   It only takes around 2 minutes.
                 </p>
-                <p className="text-xs text-center text-[var(--color-lma-mid-grey)] mb-5">
-                  We'll match you with a suitable FCA-regulated adviser for a free, no-obligation initial review.
-                </p>
+                <div className="flex items-center justify-center gap-2 mb-4">
+                  <Shield className="w-3.5 h-3.5 text-[var(--color-lma-red)]" />
+                  <span className="text-xs font-semibold text-[var(--color-lma-charcoal)]">FCA-regulated advisers only &mdash; free &amp; no obligation</span>
+                </div>
                 <AdviserForm />
               </div>
             </div>
@@ -1047,7 +1048,7 @@ export default function AdviserReviewPage() {
                   href="#adviser-form"
                   className="inline-flex items-center gap-2 bg-[var(--color-lma-red)] hover:bg-[var(--color-lma-red-hover)] text-white font-semibold py-3 px-6 rounded-sm transition-colors text-sm"
                 >
-                  Continue My Review <ChevronRight className="w-4 h-4" />
+                  Start My Health Check <ChevronRight className="w-4 h-4" />
                 </a>
               </div>
             </section>
@@ -1128,7 +1129,7 @@ export default function AdviserReviewPage() {
                 href="#adviser-form"
                 className="inline-flex items-center gap-2 bg-[var(--color-lma-red)] hover:bg-[var(--color-lma-red-hover)] text-white font-semibold py-4 px-10 rounded-sm transition-colors text-base"
               >
-                Continue My Review <ChevronRight className="w-5 h-5" />
+                Start My Health Check <ChevronRight className="w-5 h-5" />
               </a>
               <p className="text-xs text-[var(--color-lma-mid-grey)] mt-3">
                 Free initial review. No obligation. FCA-regulated advisers.
@@ -1168,9 +1169,10 @@ export default function AdviserReviewPage() {
                 <p className="text-sm text-[var(--color-lma-mid-grey)] text-center mb-1">
                   It only takes around 2 minutes.
                 </p>
-                <p className="text-xs text-center text-[var(--color-lma-mid-grey)] mb-5">
-                  We'll match you with a suitable FCA-regulated adviser for a free, no-obligation initial review.
-                </p>
+                <div className="flex items-center justify-center gap-2 mb-4">
+                  <Shield className="w-3.5 h-3.5 text-[var(--color-lma-red)]" />
+                  <span className="text-xs font-semibold text-[var(--color-lma-charcoal)]">FCA-regulated advisers only &mdash; free &amp; no obligation</span>
+                </div>
                 <AdviserForm />
               </div>
               <div className="mt-4 bg-white border border-[var(--color-lma-warm-grey)] rounded-sm p-4">
