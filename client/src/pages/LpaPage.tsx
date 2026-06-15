@@ -46,9 +46,7 @@ function LpaForm() {
   const [formData, setFormData] = useState({
     lpaType: "",
     lpaFor: "",
-    existingLpa: "",
     reason: "",
-    additionalInterests: [] as string[],
     name: "",
     phone: "",
     email: "",
@@ -64,15 +62,6 @@ function LpaForm() {
     setFormData((p) => ({ ...p, [field]: value }));
     setErrors((p) => ({ ...p, [field]: "" }));
   }, []);
-
-  const toggleInterest = (val: string) => {
-    setFormData((p) => ({
-      ...p,
-      additionalInterests: p.additionalInterests.includes(val)
-        ? p.additionalInterests.filter((v) => v !== val)
-        : [...p.additionalInterests, val],
-    }));
-  };
 
   const radioBtn = (field: string, value: string, label: string) => (
     <button
@@ -95,34 +84,6 @@ function LpaForm() {
         >
           {(formData as Record<string, unknown>)[field] === value && (
             <span className="w-2 h-2 rounded-full bg-[var(--color-lma-red)]" />
-          )}
-        </span>
-        {label}
-      </span>
-    </button>
-  );
-
-  const checkBtn = (value: string, label: string) => (
-    <button
-      key={value}
-      type="button"
-      onClick={() => toggleInterest(value)}
-      className={`w-full text-left px-4 py-3 border-2 rounded-sm text-sm font-medium transition-all ${
-        formData.additionalInterests.includes(value)
-          ? "border-[var(--color-lma-red)] bg-red-50 text-[var(--color-lma-charcoal)]"
-          : "border-[var(--color-lma-warm-grey)] bg-white hover:border-gray-300 text-[var(--color-lma-charcoal)]"
-      }`}
-    >
-      <span className="flex items-center gap-3">
-        <span
-          className={`w-4 h-4 border-2 rounded-sm flex-shrink-0 flex items-center justify-center ${
-            formData.additionalInterests.includes(value)
-              ? "border-[var(--color-lma-red)] bg-[var(--color-lma-red)]"
-              : "border-gray-300"
-          }`}
-        >
-          {formData.additionalInterests.includes(value) && (
-            <Check className="w-3 h-3 text-white" />
           )}
         </span>
         {label}
@@ -261,15 +222,7 @@ function LpaForm() {
               ].map(([v, l]) => radioBtn("lpaFor", v, l))}
             </div>
           </div>
-          <div>
-            <p className="text-sm font-bold mb-2 text-[var(--color-lma-charcoal)]">Do you already have any LPAs in place?</p>
-            <div className="space-y-2">
-              {[["yes", "Yes"], ["no", "No"], ["not-sure-lpa", "Not sure"]].map(([v, l]) =>
-                radioBtn("existingLpa", v, l)
-              )}
-            </div>
-          </div>
-          {nextBtn("Continue", !formData.lpaType || !formData.lpaFor || !formData.existingLpa, () => setStep(2))}
+          {nextBtn("Continue", !formData.lpaType || !formData.lpaFor, () => setStep(2))}
         </div>
       )}
 
@@ -288,21 +241,6 @@ function LpaForm() {
                 ["care-planning", "Care planning"],
                 ["other", "Other"],
               ].map(([v, l]) => radioBtn("reason", v, l))}
-            </div>
-          </div>
-          <div>
-            <p className="text-sm font-bold mb-2 text-[var(--color-lma-charcoal)]">
-              Are you also interested in help with any of the following?{" "}
-              <span className="font-normal text-[var(--color-lma-mid-grey)]">(select all that apply)</span>
-            </p>
-            <div className="space-y-2">
-              {[
-                ["will-writing", "Will writing"],
-                ["estate-planning", "Estate planning"],
-                ["trusts-protection", "Trusts / property protection"],
-                ["probate", "Probate"],
-                ["not-now", "Not right now"],
-              ].map(([v, l]) => checkBtn(v, l))}
             </div>
           </div>
           {nextBtn("Continue", !formData.reason, () => setStep(3))}

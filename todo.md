@@ -2,7 +2,8 @@
 
 ## Completed
 
-- [x] Advertorial landing page at / (Broadsheet editorial style)
+- [x] Basic menu landing page at / (entry point with links to services)
+- [x] Advertorial landing page at /trust-protection (Broadsheet editorial style)
 - [x] Asset Protection Trust quote page at /trust-quote
 - [x] LPA landing page at /lasting-power-of-attorney-guide
 - [x] Financial Adviser Review page at /free-adviser-review
