@@ -152,13 +152,20 @@ const CheckBtn = ({
 );
 
 // ─── Multi-step Form ─────────────────────────────────────────────────────────
-function AdviserForm({ selectedConcerns = [], concernToInterest = {} }: { selectedConcerns?: string[]; concernToInterest?: Record<string, string> }) {
+function AdviserForm() {
   const [step, setStep] = useState(1);
-  const preSelectedInterests = Array.from(
-    new Set(selectedConcerns.map((c) => concernToInterest[c]).filter(Boolean))
-  );
+  const [selectedConcerns, setSelectedConcerns] = useState<string[]>([]);
+
+  const toggleConcern = (concern: string) => {
+    setSelectedConcerns((prev) => {
+      if (prev.includes(concern)) return prev.filter((c) => c !== concern);
+      if (prev.length >= 3) return prev;
+      return [...prev, concern];
+    });
+  };
+
   const [fd, setFd] = useState<FormData>({
-    adviceInterest: preSelectedInterests.length ? preSelectedInterests : [],
+    adviceInterest: [],
     pensionValueBand: "",
     savingsInvestmentBand: "",
     estateValueBand: "",
@@ -343,43 +350,79 @@ function AdviserForm({ selectedConcerns = [], concernToInterest = {} }: { select
     <div>
       {stepIndicator}
 
-      {/* Step 1 — Advice Interest */}
+      {/* Step 1 — What worries you most? (up to 3 concerns) */}
       {step === 1 && (
         <div className="animate-in fade-in duration-300 space-y-3">
-          {selectedConcerns.length > 0 && (
-            <div className="bg-red-50 border border-red-100 rounded-sm px-4 py-2 mb-2">
-              <p className="text-xs text-[var(--color-lma-mid-grey)] mb-1">Your selected concerns:</p>
-              <ul className="space-y-0.5">
-                {selectedConcerns.map((c) => (
-                  <li key={c} className="text-xs font-semibold text-[var(--color-lma-charcoal)] flex items-center gap-1.5">
-                    <Check className="w-3 h-3 text-[var(--color-lma-red)] flex-shrink-0" />{c}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <p className="text-sm font-bold mb-3 text-[var(--color-lma-charcoal)]">
-            What would you like help with?{" "}
-            <span className="font-normal text-[var(--color-lma-mid-grey)]">(select all that apply)</span>
+          <p className="text-sm font-bold mb-1 text-[var(--color-lma-charcoal)]">
+            What worries you most?{" "}
+            <span className="font-normal text-[var(--color-lma-mid-grey)]">
+              Select up to 3
+              {selectedConcerns.length > 0 && (
+                <span className="ml-1.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-[var(--color-lma-red)] text-white text-[10px] font-bold">
+                  {selectedConcerns.length}
+                </span>
+              )}
+            </span>
           </p>
           {[
-            "Pension Review",
-            "Retirement Planning",
-            "Savings & Investments",
-            "Wealth Management",
-            "Inheritance Tax Planning",
-            "Financial Protection",
-            "General Financial Review",
-          ].map((v) => (
-            <CheckBtn
-              key={v}
-              value={v}
-              label={v}
-              selected={fd.adviceInterest.includes(v)}
-              onClick={() => toggleInterest(v)}
-            />
-          ))}
-          {nextBtn("Continue", fd.adviceInterest.length === 0, () => setStep(2))}
+            "Will I have enough money to retire comfortably?",
+            "Are my pensions performing properly?",
+            "Are my savings and investments working hard enough?",
+            "Could inheritance tax affect my family?",
+            "Am I paying too much tax?",
+            "What happens to my money if I need care?",
+            "I just want a general financial review",
+          ].map((concern) => {
+            const isSelected = selectedConcerns.includes(concern);
+            const isDisabled = !isSelected && selectedConcerns.length >= 3;
+            return (
+              <button
+                key={concern}
+                type="button"
+                onClick={() => toggleConcern(concern)}
+                disabled={isDisabled}
+                className={`w-full text-left px-3 py-2.5 border-2 rounded-sm text-xs font-medium transition-all flex items-center gap-2.5 ${
+                  isSelected
+                    ? "border-[var(--color-lma-red)] bg-red-50 text-[var(--color-lma-charcoal)]"
+                    : isDisabled
+                    ? "border-[var(--color-lma-warm-grey)] bg-gray-50 text-gray-400 cursor-not-allowed opacity-50"
+                    : "border-[var(--color-lma-warm-grey)] bg-white text-[var(--color-lma-charcoal)] hover:border-[var(--color-lma-red)] hover:bg-red-50"
+                }`}
+              >
+                <span
+                  className={`w-3.5 h-3.5 rounded border-2 flex-shrink-0 flex items-center justify-center transition-all ${
+                    isSelected
+                      ? "border-[var(--color-lma-red)] bg-[var(--color-lma-red)]"
+                      : "border-[var(--color-lma-mid-grey)]"
+                  }`}
+                >
+                  {isSelected && <Check className="w-2 h-2 text-white" />}
+                </span>
+                {concern}
+              </button>
+            );
+          })}
+          {selectedConcerns.length === 3 && (
+            <p className="text-[10px] text-[var(--color-lma-mid-grey)] italic">
+              Maximum of 3 reached. Deselect one to change.
+            </p>
+          )}
+          {nextBtn(
+            "Continue My Review",
+            selectedConcerns.length === 0,
+            () => {
+              // Map concerns to adviceInterest before advancing
+              const interests = Array.from(
+                new Set(
+                  selectedConcerns
+                    .map((c) => CONCERN_TO_INTEREST[c])
+                    .filter(Boolean)
+                )
+              );
+              setFd((p) => ({ ...p, adviceInterest: interests }));
+              setStep(2);
+            }
+          )}
         </div>
       )}
 
@@ -775,16 +818,6 @@ const ADVICE_AREAS = [
 ];
 
 // ─── Main Page ───────────────────────────────────────────────────────────────
-const CONCERNS = [
-  "Will I have enough money to retire comfortably?",
-  "Are my pensions performing properly?",
-  "Are my savings and investments working hard enough?",
-  "Could inheritance tax affect my family?",
-  "Am I paying too much tax?",
-  "What happens to my money if I need care?",
-  "I just want a general financial review",
-];
-
 const CONCERN_TO_INTEREST: Record<string, string> = {
   "Will I have enough money to retire comfortably?": "Retirement Planning",
   "Are my pensions performing properly?": "Pension Review",
@@ -796,21 +829,6 @@ const CONCERN_TO_INTEREST: Record<string, string> = {
 };
 
 export default function AdviserReviewPage() {
-  const [selectedConcerns, setSelectedConcerns] = useState<string[]>([]);
-
-  const toggleConcern = (concern: string) => {
-    setSelectedConcerns((prev) => {
-      if (prev.includes(concern)) return prev.filter((c) => c !== concern);
-      if (prev.length >= 3) return prev; // cap at 3
-      return [...prev, concern];
-    });
-  };
-
-  const handleConcernContinue = () => {
-    const el = document.getElementById("adviser-form") || document.getElementById("adviser-form-mobile");
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
   return (
     <div className="min-h-screen bg-[var(--color-lma-warm-white)]">
       {/* Header */}
@@ -862,79 +880,7 @@ export default function AdviserReviewPage() {
         </div>
       </section>
 
-      {/* Above-the-fold concern question */}
-      <section className="bg-white border-b border-[var(--color-lma-warm-grey)] py-8">
-        <div className="container max-w-2xl">
-          <p
-            className="text-xl sm:text-2xl font-bold text-center mb-6 text-[var(--color-lma-charcoal)]"
-            style={{ fontFamily: "var(--font-serif)" }}
-          >
-            What worries you most?
-          </p>
-          <p className="text-sm text-[var(--color-lma-mid-grey)] text-center mb-4">
-            Select up to <strong>3</strong> that apply
-            {selectedConcerns.length > 0 && (
-              <span className="ml-2 inline-flex items-center justify-center w-5 h-5 rounded-full bg-[var(--color-lma-red)] text-white text-xs font-bold">
-                {selectedConcerns.length}
-              </span>
-            )}
-          </p>
-          <div className="space-y-3">
-            {CONCERNS.map((concern) => {
-              const isSelected = selectedConcerns.includes(concern);
-              const isDisabled = !isSelected && selectedConcerns.length >= 3;
-              return (
-                <button
-                  key={concern}
-                  type="button"
-                  onClick={() => toggleConcern(concern)}
-                  disabled={isDisabled}
-                  className={`w-full text-left px-5 py-3.5 border-2 rounded-sm text-sm font-medium transition-all flex items-center gap-3 ${
-                    isSelected
-                      ? "border-[var(--color-lma-red)] bg-red-50 text-[var(--color-lma-charcoal)]"
-                      : isDisabled
-                      ? "border-[var(--color-lma-warm-grey)] bg-gray-50 text-gray-400 cursor-not-allowed opacity-50"
-                      : "border-[var(--color-lma-warm-grey)] bg-white text-[var(--color-lma-charcoal)] hover:border-[var(--color-lma-red)] hover:bg-red-50"
-                  }`}
-                >
-                  <span
-                    className={`w-4 h-4 rounded border-2 flex-shrink-0 flex items-center justify-center transition-all ${
-                      isSelected
-                        ? "border-[var(--color-lma-red)] bg-[var(--color-lma-red)]"
-                        : "border-[var(--color-lma-mid-grey)]"
-                    }`}
-                  >
-                    {isSelected && (
-                      <Check className="w-2.5 h-2.5 text-white" />
-                    )}
-                  </span>
-                  {concern}
-                </button>
-              );
-            })}
-          </div>
-          {selectedConcerns.length === 3 && (
-            <p className="text-xs text-[var(--color-lma-mid-grey)] text-center mt-2 italic">
-              Maximum of 3 selections reached. Deselect one to change your choices.
-            </p>
-          )}
-          <button
-            type="button"
-            onClick={handleConcernContinue}
-            disabled={selectedConcerns.length === 0}
-            className={`w-full mt-6 py-4 px-6 font-semibold rounded-sm flex items-center justify-center gap-2 transition-all text-base ${
-              selectedConcerns.length > 0
-                ? "bg-[var(--color-lma-red)] hover:bg-[var(--color-lma-red-hover)] text-white"
-                : "bg-gray-100 text-gray-400 cursor-not-allowed"
-            }`}
-          >
-            Continue My Review <ChevronRight className="w-4 h-4" />
-          </button>
-          <p className="text-xs text-[var(--color-lma-mid-grey)] text-center mt-3">
-            No obligation · FCA-regulated advisers · Free initial review
-          </p>
-        </div>
-      </section>
+
 
       {/* Reassurance Strip */}
       <div className="bg-[var(--color-lma-charcoal)] text-white py-3">
@@ -1206,7 +1152,7 @@ export default function AdviserReviewPage() {
                 <p className="text-xs text-center text-[var(--color-lma-mid-grey)] mb-5">
                   We'll match you with a suitable FCA-regulated adviser for a free, no-obligation initial review.
                 </p>
-                <AdviserForm selectedConcerns={selectedConcerns} concernToInterest={CONCERN_TO_INTEREST} />
+                <AdviserForm />
               </div>
               <div className="mt-4 bg-white border border-[var(--color-lma-warm-grey)] rounded-sm p-4">
                 <div className="flex items-center gap-2 mb-2">
@@ -1236,7 +1182,7 @@ export default function AdviserReviewPage() {
             <p className="text-xs text-center text-[var(--color-lma-mid-grey)] mb-5">
               We'll match you with a suitable FCA-regulated adviser for a free, no-obligation initial review.
             </p>
-<AdviserForm selectedConcerns={selectedConcerns} concernToInterest={CONCERN_TO_INTEREST} />
+<AdviserForm />
             </div>
           </div>
         </div>
